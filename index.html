@@ -472,7 +472,12 @@ async function cargarDesdeSheet() {
       return;
     }
     if (Array.isArray(data.items) && data.items.length) {
-      items = data.items;
+      items = data.items.map(it => {
+        if (pendingOverrides.has(it._row)) {
+          return { ...it, ...pendingOverrides.get(it._row) };
+        }
+        return it;
+      });
       localStorage.setItem("poliglota_items", JSON.stringify(items));
       const repCount = items.filter(x => String(x.paraRepaso).toUpperCase() === "SI").length;
       const dupMsg = data.duplicadas?.length ? ` · ${data.duplicadas.length} dup→repaso` : "";
@@ -495,7 +500,12 @@ async function cargarDesdeSheetSilencioso() {
     const text = await res.text();
     const data = JSON.parse(text);
     if (Array.isArray(data.items) && data.items.length) {
-      items = data.items;
+      items = data.items.map(it => {
+        if (pendingOverrides.has(it._row)) {
+          return { ...it, ...pendingOverrides.get(it._row) };
+        }
+        return it;
+      });
       localStorage.setItem("poliglota_items", JSON.stringify(items));
       const repCount = items.filter(x => String(x.paraRepaso).toUpperCase() === "SI").length;
       const dupMsg = data.duplicadas?.length ? ` · ${data.duplicadas.length} dup→repaso` : "";
@@ -506,6 +516,9 @@ async function cargarDesdeSheetSilencioso() {
   } catch (e) {}
 }
 
+// Mantiene en memoria local las filas resueltas recientemente para que un GET atrasado no pise el estado
+const pendingOverrides = new Map();
+
 async function guardarProgreso(item, acerto) {
   item.aciertos = (Number(item.aciertos) || 0) + (acerto ? 1 : 0);
   item.errores = (Number(item.errores) || 0) + (acerto ? 0 : 1);
@@ -514,14 +527,24 @@ async function guardarProgreso(item, acerto) {
     item.racha = 0;
   } else {
     item.racha = (Number(item.racha) || 0) + 1;
-    item.paraRepaso = "NO"; // Sale de repaso con 1 acierto
+    item.paraRepaso = "NO"; // Sale de repaso al primer acierto
   }
   item.ultimaPractica = new Date().toISOString().slice(0, 10);
+  if (item._row) {
+    pendingOverrides.set(item._row, {
+      aciertos: item.aciertos,
+      errores: item.errores,
+      paraRepaso: item.paraRepaso,
+      racha: item.racha,
+      ultimaPractica: item.ultimaPractica
+    });
+  }
   localStorage.setItem("poliglota_items", JSON.stringify(items));
 
-  // Actualizar contador en pantalla de inmediato
+  // Actualizar contador y selector de temas al instante
   const repCount = items.filter(x => String(x.paraRepaso).toUpperCase() === "SI").length;
   setStatus(`Conectado · ${items.length} palabras · ${repCount} repaso`, "ok");
+  populateTemaSelect();
 
   if (!sheetUrl || !item._row) return;
   try {
@@ -538,10 +561,6 @@ async function guardarProgreso(item, acerto) {
         ultimaPractica: item.ultimaPractica
       })
     });
-    // Re-sincronizar en segundo plano para reflejar el estado real de Google Sheets
-    setTimeout(() => {
-      if (typeof cargarDesdeSheetSilencioso === "function") cargarDesdeSheetSilencioso();
-    }, 1500);
   } catch (e) {}
 }
 
