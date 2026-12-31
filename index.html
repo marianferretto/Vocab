@@ -509,6 +509,14 @@ async function guardarProgreso(item, acerto) {
       })
     });
   } catch (e) {}
+  if (!acerto) {
+    item.paraRepaso = "SI";
+    item.racha = 0;
+  } else {
+    item.racha = (Number(item.racha) || 0) + 1;
+    // Sale de repaso tras 2 aciertos seguidos (o poné 1 si querés que baje al primer acierto)
+    if (item.racha >= 2) item.paraRepaso = "NO";
+  }
 }
 
 function exportBackup() {
