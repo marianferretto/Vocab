@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Políglota App · Google Sheets Sync</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .app { max-width: 760px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .status { font-size: 0.8rem; color: var(--muted); }
+    button {
+      background: var(--card); color: var(--text); border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #0f172a; border: none; }
+    button.ok { background: var(--ok); color: #0f172a; border: none; }
+    button.bad { background: var(--bad); color: #fff; border: none; }
+    button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .tabs, .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .card {
+      background: var(--card); border: 1px solid #334155; border-radius: 16px;
+      padding: 20px; margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem;
+      background: #334155; color: var(--text); margin-right: 6px;
+    }
+    .badge.repaso { background: var(--warn); color: #0f172a; font-weight: 700; }
+    .badge.art { background: #7c3aed; color: #fff; font-weight: 700; }
+    .word-display { font-size: 2rem; letter-spacing: 0.35rem; text-align: center; margin: 20px 0; font-weight: 700; }
+    .translations { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+    .translations div { background: #0f172a; padding: 8px 10px; border-radius: 8px; }
+    .kb { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; margin-top: 16px; }
+    .kb button { padding: 10px 0; font-size: 0.95rem; }
+    .kb button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .art-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+    .art-btns button { font-size: 1.15rem; padding: 12px 24px; min-width: 90px; }
+    .pairs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pairs-grid button { padding: 14px; font-size: 1rem; }
+    input[type="text"] {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); margin: 8px 0;
+    }
+    .hidden { display: none; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Políglota App</h1>
+      <div class="status" id="syncStatus">Sin conectar a Google Sheets</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button onclick="cargarDesdeSheet()">🔄 Sincronizar</button>
+      <button onclick="toggleConfig()">⚙️ Configurar Sheet</button>
+    </div>
+  </header>
+
+  <div id="configPanel" class="card hidden">
+    <strong>URL de tu Google Apps Script (/exec)</strong>
+    <input type="text" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <div style="display:flex; gap:8px;">
+      <button class="primary" onclick="guardarConfig()">Guardar y conectar</button>
+      <button onclick="toggleConfig()">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <span class="muted" style="align-self:center;">Idioma objetivo:</span>
+    <button id="lang-de" class="active" onclick="setLang('de')">Alemán</button>
+    <button id="lang-it" onclick="setLang('it')">Italiano</button>
+    <button id="lang-fr" onclick="setLang('fr')">Francés</button>
+    <span style="flex:1;"></span>
+    <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem;">
+      <input type="checkbox" id="soloRepaso" onchange="nuevoJuego()" /> Solo repaso
+    </label>
+  </div>
+
+  <div class="tabs">
+    <button id="tab-ahorcado" class="active" onclick="setMode('ahorcado')">Ahorcado (+ teclado y género)</button>
+    <button id="tab-articulos" onclick="setMode('articulos')">Minijuego Artículos</button>
+    <button id="tab-pares" onclick="setMode('pares')">Pares</button>
+  </div>
+
+  <div id="gameArea" class="card"></div>
+</div>
+
+<script>
+const DEMO_DATA = [
+  { _row: 2, tema: "Comida", es: "manzana", it: "mela", it_art: "la", de: "Apfel", de_art: "der", fr: "pomme", fr_art: "la", en: "apple", aciertos: 0, errores: 0, paraRepaso: "NO" },
+  { _row: 3, tema: "Comida", es: "mesa", it: "tavolo", it_art: "il", de: "Tisch", de_art: "der", fr: "table", fr_art: "la", en: "table", aciertos: 0, errores: 0, paraRepaso: "SI" },
+  { _row: 4, tema: "Casa", es: "ventana", it: "finestra", it_art: "la", de: "Fenster", de_art: "das", fr: "fenêtre", fr_art: "la", en: "window", aciertos: 0, errores: 0, paraRepaso: "NO" }
+];
+
+const ARTICULOS_BY_LANG = {
+  de: ["der", "die", "das"],
+  it: ["il", "la", "lo", "l'"],
+  fr: ["le", "la", "l'"]
+};
+
+const ALFABETO = "abcdefghijklmnopqrstuvwxyzäöüßàèéìòùçêëîïôû".split("");
+
+let items = JSON.parse(localStorage.getItem("poliglota_items") || "null") || DEMO_DATA;
+let sheetUrl = localStorage.getItem("poliglota_sheet_url") || "";
+let targetLang = "de";
+let mode = "ahorcado";
+let current = null;
+let guessed = new Set();
+let errors = 0;
+const maxErrors = 6;
+
+// Estado Pares
+let pairSel = null;
+let pairsMatched = new Set();
+
+function toggleConfig() {
+  document.getElementById("configPanel").classList.toggle("hidden");
+  document.getElementById("sheetUrlInput").value = sheetUrl;
+}
+
+function guardarConfig() {
+  sheetUrl = document.getElementById("sheetUrlInput").value.trim();
+  localStorage.setItem("poliglota_sheet_url", sheetUrl);
+  document.getElementById("configPanel").classList.add("hidden");
+  cargarDesdeSheet();
+}
+
+async function cargarDesdeSheet() {
+  const status = document.getElementById("syncStatus");
+  if (!sheetUrl) {
+    status.textContent = "Modo local (configurá la URL de Google Sheets)";
+    nuevoJuego();
+    return;
+  }
+  status.textContent = "Sincronizando con Google Sheets...";
+  try {
+    const res = await fetch(sheetUrl);
+    const data = await res.json();
+    if (Array.isArray(data.items) && data.items.length) {
+      items = data.items;
+      localStorage.setItem("poliglota_items", JSON.stringify(items));
+      const dupMsg = data.duplicadas?.length ? ` · ${data.duplicadas.length} dup. → repaso` : "";
+      status.textContent = `Conectado · ${items.length} palabras${dupMsg}`;
+    } else {
+      status.textContent = "Planilla vacía o sin formato esperado";
+    }
+  } catch (err) {
+    status.textContent = "Sin conexión (usando copia local)";
+  }
+  nuevoJuego();
+}
+
+async function guardarProgreso(item, acerto) {
+  item.aciertos = (item.aciertos || 0) + (acerto ? 1 : 0);
+  item.errores = (item.errores || 0) + (acerto ? 0 : 1);
+  if (!acerto) item.paraRepaso = "SI";
+  item.ultimaPractica = new Date().toISOString().slice(0, 10);
+  localStorage.setItem("poliglota_items", JSON.stringify(items));
+
+  if (!sheetUrl || !item._row) return;
+  try {
+    await fetch(sheetUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        row: item._row,
+        aciertos: item.aciertos,
+        errores: item.errores,
+        paraRepaso: item.paraRepaso,
+        ultimaPractica: item.ultimaPractica
+      })
+    });
+  } catch (e) { /* queda guardado local */ }
+}
+
+function getPool() {
+  const solo = document.getElementById("soloRepaso").checked;
+  let pool = items.filter(x => x[targetLang] && String(x[targetLang]).trim() !== "");
+  if (solo) {
+    const rep = pool.filter(x => x.paraRepaso === "SI");
+    if (rep.length) pool = rep;
+  }
+  return pool;
+}
+
+function setLang(l) {
+  targetLang = l;
+  ["de", "it", "fr"].forEach(id => document.getElementById("lang-" + id).classList.toggle("active", id === l));
+  nuevoJuego();
+}
+
+function setMode(m) {
+  mode = m;
+  ["ahorcado", "articulos", "pares"].forEach(id => document.getElementById("tab-" + id).classList.toggle("active", id === m));
+  nuevoJuego();
+}
+
+function nuevoJuego() {
+  const pool = getPool();
+  const area = document.getElementById("gameArea");
+  if (!pool.length) {
+    area.innerHTML = "<p>No hay palabras cargadas para este idioma.</p>";
+    return;
+  }
+  if (mode === "ahorcado") {
+    current = pool[Math.floor(Math.random() * pool.length)];
+    guessed = new Set();
+    errors = 0;
+    renderAhorcado();
+  } else if (mode === "articulos") {
+    const conArt = pool.filter(x => x[targetLang + "_art"]);
+    current = (conArt.length ? conArt : pool)[Math.floor(Math.random() * (conArt.length || pool.length))];
+    renderArticulos();
+  } else {
+    pairSel = null;
+    pairsMatched = new Set();
+    renderPares(pool.slice(0, 5));
+  }
+}
+
+function renderTraducciones(item) {
+  return `
+    <div class="translations">
+      <div><strong>ES:</strong> ${item.es}</div>
+      <div><strong>EN:</strong> ${item.en || "-"}</div>
+      <div><strong>FR:</strong> ${item.fr_art ? item.fr_art + " " : ""}${item.fr || "-"}</div>
+      <div><strong>IT:</strong> ${item.it_art ? item.it_art + " " : ""}${item.it || "-"}</div>
+      <div><strong>DE:</strong> ${item.de_art ? item.de_art + " " : ""}${item.de || "-"}</div>
+    </div>`;
+}
+
+function renderAhorcado(finMsg = "") {
+  const word = String(current[targetLang]).trim();
+  const art = current[targetLang + "_art"] || "";
+  const masked = word.split("").map(ch => {
+    if (ch === " " || ch === "-") return ch;
+    return guessed.has(ch.toLowerCase()) ? ch : "_";
+  }).join(" ");
+
+  const gano = !masked.includes("_");
+  const perdio = errors >= maxErrors;
+
+  document.getElementById("gameArea").innerHTML = `
+    <div>
+      <span class="badge">${current.tema || "General"}</span>
+      ${art ? `<span class="badge art">Género/Art: ${art}</span>` : ""}
+      ${current.paraRepaso === "SI" ? `<span class="badge repaso">REPASO</span>` : ""}
+      <span class="badge">Errores: ${errors}/${maxErrors}</span>
+    </div>
+    <h2 style="margin:12px 0 4px;">${current.es}</h2>
+    <div class="muted">Inglés: <strong>${current.en || "-"}</strong> · También podés escribir con el teclado físico</div>
+    <div class="word-display">${masked}</div>
+    ${gano || perdio ? `
+      <div style="text-align:center; margin-bottom:12px;">
+        <p style="font-size:1.1rem; color:${gano ? 'var(--ok)' : 'var(--bad)'}; font-weight:700;">
+          ${gano ? "¡Correcto!" : `Era: ${art ? art + " " : ""}${word}`}
+        </p>
+        <button class="primary" onclick="nuevoJuego()">Siguiente palabra</button>
+      </div>
+      ${renderTraducciones(current)}
+    ` : `
+      <div class="kb">
+        ${ALFABETO.map(l => `<button ${guessed.has(l) ? "disabled" : ""} onclick="probarLetra('${l}')">${l}</button>`).join("")}
+      </div>
+    `}
+  `;
+}
+
+function probarLetra(letra) {
+  if (mode !== "ahorcado" || !current || guessed.has(letra)) return;
+  const word = String(current[targetLang]).trim().toLowerCase();
+  guessed.add(letra);
+  if (!word.includes(letra)) errors++;
+
+  const gano = word.split("").every(ch => ch === " " || ch === "-" || guessed.has(ch));
+  const perdio = errors >= maxErrors;
+  if (gano) guardarProgreso(current, true);
+  if (perdio) guardarProgreso(current, false);
+  renderAhorcado();
+}
+
+// Soporte de teclado físico para el Ahorcado
+window.addEventListener("keydown", (e) => {
+  if (mode !== "ahorcado" || e.target.tagName === "INPUT") return;
+  if (e.key === "Enter") { nuevoJuego(); return; }
+  const k = e.key.toLowerCase();
+  if (ALFABETO.includes(k)) probarLetra(k);
+});
+
+function renderArticulos(feedback = "") {
+  const opciones = ARTICULOS_BY_LANG[targetLang] || [];
+  document.getElementById("gameArea").innerHTML = `
+    <div>
+      <span class="badge">${current.tema || "General"}</span>
+      ${current.paraRepaso === "SI" ? `<span class="badge repaso">REPASO</span>` : ""}
+    </div>
+    <h2 style="text-align:center; font-size:2rem; margin:18px 0 6px;">___ ${current[targetLang]}</h2>
+    <p style="text-align:center;" class="muted">${current.es} · EN: ${current.en || "-"}</p>
+    <div class="art-btns">
+      ${opciones.map(o => `<button onclick="elegirArticulo('${o}')">${o}</button>`).join("")}
+    </div>
+    ${feedback ? `<div style="text-align:center; margin-top:16px;">${feedback}<br><br><button class="primary" onclick="nuevoJuego()">Siguiente</button></div>${renderTraducciones(current)}` : ""}
+  `;
+}
+
+function elegirArticulo(elegido) {
+  const correcto = String(current[targetLang + "_art"] || "").trim().toLowerCase();
+  const ok = elegido.toLowerCase() === correcto;
+  guardarProgreso(current, ok);
+  renderArticulos(ok
+    ? `<span style="color:var(--ok); font-weight:700;">¡Bien! Es "${correcto} ${current[targetLang]}"</span>`
+    : `<span style="color:var(--bad); font-weight:700;">No, es "${correcto} ${current[targetLang]}"</span>`
+  );
+}
+
+function renderPares(subset) {
+  const izq = subset.map((it, i) => ({ id: i, text: it.es, side: "L", item: it }));
+  const der = subset.map((it, i) => ({ id: i, text: (it[targetLang + "_art"] ? it[targetLang + "_art"] + " " : "") + it[targetLang], side: "R", item: it }))
+    .sort(() => Math.random() - 0.5);
+
+  window._pairSubset = subset;
+  window._pairDer = der;
+  drawPares(izq, der);
+}
+
+function drawPares(izq, der) {
+  const done = pairsMatched.size === izq.length;
+  document.getElementById("gameArea").innerHTML = done
+    ? `<div style="text-align:center;"><h2 style="color:var(--ok);">¡Completaste los pares!</h2><button class="primary" onclick="nuevoJuego()">Otra ronda</button></div>`
+    : `<div class="pairs-grid">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${izq.map(x => `<button ${pairsMatched.has(x.id) ? "disabled class='ok'" : ""} onclick="selPar('L', ${x.id})">${x.text}</button>`).join("")}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${der.map(x => `<button ${pairsMatched.has(x.id) ? "disabled class='ok'" : ""} onclick="selPar('R', ${x.id})">${x.text}</button>`).join("")}
+        </div>
+      </div>`;
+}
+
+function selPar(side, id) {
+  if (!pairSel) { pairSel = { side, id }; return; }
+  if (pairSel.side !== side && pairSel.id === id) {
+    pairsMatched.add(id);
+    guardarProgreso(window._pairSubset[id], true);
+  } else {
+    guardarProgreso(window._pairSubset[id], false);
+  }
+  pairSel = null;
+  const izq = window._pairSubset.map((it, i) => ({ id: i, text: it.es, side: "L", item: it }));
+  drawPares(izq, window._pairDer);
+}
+
+cargarDesdeSheet();
+</script>
+</body>
+</html>
