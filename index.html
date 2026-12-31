@@ -1,111 +1,361 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Políglota App · Google Sheets Sync</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --bad: #ef4444;
-      --warn: #f59e0b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .app { max-width: 760px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    h1 { font-size: 1.25rem; margin: 0; }
-    .status { font-size: 0.8rem; color: var(--muted); }
-    button {
-      background: var(--card); color: var(--text); border: 1px solid #334155;
-      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
-    }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #0f172a; border: none; }
-    button.ok { background: var(--ok); color: #0f172a; border: none; }
-    button.bad { background: var(--bad); color: #fff; border: none; }
-    button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    .tabs, .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .card {
-      background: var(--card); border: 1px solid #334155; border-radius: 16px;
-      padding: 20px; margin-bottom: 16px;
-    }
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem;
-      background: #334155; color: var(--text); margin-right: 6px;
-    }
-    .badge.repaso { background: var(--warn); color: #0f172a; font-weight: 700; }
-    .badge.art { background: #7c3aed; color: #fff; font-weight: 700; }
-    .word-display { font-size: 2rem; letter-spacing: 0.35rem; text-align: center; margin: 20px 0; font-weight: 700; }
-    .translations { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
-    .translations div { background: #0f172a; padding: 8px 10px; border-radius: 8px; }
-    .kb { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; margin-top: 16px; }
-    .kb button { padding: 10px 0; font-size: 0.95rem; }
-    .kb button:disabled { opacity: 0.35; cursor: not-allowed; }
-    .art-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
-    .art-btns button { font-size: 1.15rem; padding: 12px 24px; min-width: 90px; }
-    .pairs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .pairs-grid button { padding: 14px; font-size: 1rem; }
-    input[type="text"] {
-      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155;
-      background: #0f172a; color: var(--text); margin: 8px 0;
-    }
-    .hidden { display: none; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Políglota App · Alemán · Italiano · Francés · Inglés</title>
+<meta name="theme-color" content="#0f172a" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-grad: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 35%),
+               radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.14), transparent 35%),
+               radial-gradient(circle at 50% 90%, rgba(34, 197, 94, 0.08), transparent 40%);
+    --card: rgba(30, 41, 59, 0.78);
+    --card-solid: #1e293b;
+    --surface: rgba(15, 23, 42, 0.72);
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --purple: #a855f7;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.16);
+    --bad: #ef4444;
+    --bad-bg: rgba(239, 68, 68, 0.16);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.16);
+    --radius: 18px;
+    --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+  }
+  * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background-color: var(--bg); background-image: var(--bg-grad); background-attachment: fixed; color: var(--text); min-height: 100vh; }
+  .app { max-width: 920px; margin: 0 auto; padding: 14px 14px 48px; }
+
+  /* Header */
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px;
+    box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: grid; place-items: center; font-size: 1.35rem;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+  }
+  h1 { font-size: 1.15rem; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+  .status { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: inline-block; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.err { background: var(--bad); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 9px 15px; border-radius: 12px; border: 1px solid var(--border);
+    background: rgba(51, 65, 85, 0.55); color: var(--text); font-weight: 600; font-size: 0.88rem;
+    cursor: pointer; transition: all 0.16s ease; user-select: none;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.55); background: rgba(51, 65, 85, 0.85); }
+  .btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; color: #fff;
+    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.32);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 8px 22px rgba(99, 102, 241, 0.4); }
+  .btn-ok { background: linear-gradient(135deg, #16a34a, #22c55e); border: none; color: #fff; box-shadow: 0 5px 14px rgba(34, 197, 94, 0.28); }
+  .btn-warn { background: linear-gradient(135deg, #d97706, #f59e0b); border: none; color: #0f172a; box-shadow: 0 5px 14px rgba(245, 158, 11, 0.28); }
+  .btn-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); border: none; color: #fff; box-shadow: 0 5px 14px rgba(168, 85, 247, 0.3); }
+  .btn-bad { background: linear-gradient(135deg, #dc2626, #ef4444); border: none; color: #fff; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 10px; }
+  .btn-lg { padding: 13px 22px; font-size: 1rem; border-radius: 14px; }
+
+  .hdr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Glass Card */
+  .card {
+    background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+
+  /* Nav Bar */
+  .nav-pills {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 6px;
+  }
+  .nav-pill {
+    flex: 1; min-width: 96px; padding: 10px 12px; border-radius: 12px; border: none;
+    background: transparent; color: var(--muted); font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; transition: all 0.16s ease; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .nav-pill:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .nav-pill.active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.28));
+    color: #fff; border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.18);
+  }
+
+  /* Control Strip */
+  .controls {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .lang-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .lang-btn {
+    padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); font-weight: 700; font-size: 0.84rem;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .lang-btn.active { background: var(--accent); color: #0b1120; border-color: var(--accent); box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35); }
+
+  /* Mode Cards (Home) */
+  .modes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .mode-card {
+    background: linear-gradient(160deg, rgba(30,41,59,0.9), rgba(15,23,42,0.85));
+    border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    cursor: pointer; transition: all 0.18s ease; text-align: left; color: var(--text);
+    display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden;
+  }
+  .mode-card:hover { transform: translateY(-3px); border-color: rgba(56,189,248,0.55); box-shadow: 0 14px 28px rgba(2,6,23,0.55); }
+  .mode-card .icon { font-size: 1.85rem; }
+  .mode-card .title { font-weight: 800; font-size: 1.05rem; }
+  .mode-card .desc { font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
+  .mode-card.m-hang { border-top: 3px solid #38bdf8; }
+  .mode-card.m-art { border-top: 3px solid #a855f7; }
+  .mode-card.m-pairs { border-top: 3px solid #22c55e; }
+  .mode-card.m-story { border-top: 3px solid #f59e0b; }
+
+  /* Themes Grid */
+  .themes-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .themes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .theme-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 13px; cursor: pointer; text-align: left; color: var(--text);
+    transition: all 0.15s ease; display: flex; flex-direction: column; gap: 4px;
+  }
+  .theme-btn:hover { border-color: var(--accent); transform: translateY(-2px); background: rgba(56, 189, 248, 0.08); }
+  .theme-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.16); box-shadow: 0 0 0 1px var(--accent); }
+  .theme-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .theme-name { font-weight: 700; font-size: 0.88rem; }
+  .theme-meta { font-size: 0.74rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; background: rgba(148,163,184,0.16); color: var(--text);
+  }
+  .badge.repaso { background: var(--warn-bg); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+  .badge.art { background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.4); }
+  .badge.ok { background: var(--ok-bg); color: #86efac; }
+  .badge.bad { background: var(--bad-bg); color: #fca5a5; }
+
+  /* Stats Bar */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    text-align: center;
+  }
+  .kpi .val { font-size: 1.55rem; font-weight: 800; background: linear-gradient(135deg, #fff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  /* Hangman */
+  .hang-prompt { text-align: center; margin: 14px 0 6px; }
+  .hang-es { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
+  .word-display {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 20px 0;
+  }
+  .letter-slot {
+    min-width: 34px; height: 46px; padding: 0 6px; border-bottom: 3px solid var(--accent);
+    display: grid; place-items: center; font-size: 1.55rem; font-weight: 800;
+    background: rgba(15,23,42,0.45); border-radius: 8px 8px 2px 2px;
+  }
+  .letter-slot.space { border-bottom: none; background: transparent; min-width: 14px; }
+  .letter-slot.revealed { color: #e0f2fe; border-color: var(--ok); background: var(--ok-bg); }
+  .kb { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; margin-top: 14px; }
+  .kb-key {
+    padding: 11px 0; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(51,65,85,0.65); color: var(--text); font-weight: 700; font-size: 0.96rem;
+    cursor: pointer; transition: all 0.12s ease;
+  }
+  .kb-key:hover:not(:disabled) { background: rgba(56,189,248,0.25); border-color: var(--accent); transform: translateY(-1px); }
+  .kb-key.hit { background: var(--ok); color: #052e16; border-color: var(--ok); }
+  .kb-key.miss { background: rgba(239,68,68,0.22); color: #fca5a5; border-color: rgba(239,68,68,0.35); opacity: 0.55; }
+  .kb-key:disabled { cursor: not-allowed; }
+
+  /* Articles */
+  .art-word { font-size: 2.3rem; font-weight: 800; text-align: center; margin: 18px 0 6px; letter-spacing: -0.02em; }
+  .art-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0 10px; }
+  .art-choice {
+    min-width: 108px; padding: 16px 24px; font-size: 1.35rem; font-weight: 800;
+    border-radius: 16px; border: 2px solid var(--border);
+    background: linear-gradient(160deg, rgba(51,65,85,0.85), rgba(30,41,59,0.95));
+    color: var(--text); cursor: pointer; transition: all 0.15s ease;
+    box-shadow: 0 8px 20px rgba(2,6,23,0.35);
+  }
+  .art-choice:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--purple); box-shadow: 0 10px 24px rgba(168,85,247,0.35); }
+
+  /* Pairs */
+  .pairs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .pair-col { display: flex; flex-direction: column; gap: 9px; }
+  .pair-card {
+    padding: 14px 12px; border-radius: 14px; border: 2px solid var(--border);
+    background: var(--surface); color: var(--text); font-weight: 600; font-size: 0.94rem;
+    cursor: pointer; transition: all 0.15s ease; text-align: center; min-height: 54px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pair-card:hover:not(:disabled) { border-color: rgba(56,189,248,0.6); transform: translateY(-1px); }
+  .pair-card.selected {
+    border-color: var(--accent); background: rgba(56,189,248,0.22);
+    box-shadow: 0 0 0 2px rgba(56,189,248,0.35); transform: scale(1.02);
+  }
+  .pair-card.matched {
+    border-color: var(--ok); background: var(--ok-bg); color: #86efac; opacity: 0.72; cursor: default;
+  }
+  .pair-card.wrong {
+    border-color: var(--bad); background: var(--bad-bg); animation: shake 0.3s;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); }
+  }
+
+  /* Story */
+  .story-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; line-height: 2.1; font-size: 1.12rem; margin: 14px 0; text-align: center;
+  }
+  .story-slot {
+    display: inline-block; min-width: 90px; padding: 2px 10px; margin: 0 4px;
+    border-bottom: 2px dashed var(--warn); border-radius: 8px; background: rgba(245,158,11,0.12);
+    color: #fde68a; font-weight: 700; cursor: pointer;
+  }
+  .story-slot.filled { border-bottom-style: solid; border-color: var(--accent); color: #fff; background: rgba(56,189,248,0.22); }
+  .story-bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0; }
+  .chip {
+    padding: 9px 15px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(51,65,85,0.8); color: var(--text); font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .chip:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+  .chip:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Translations Box */
+  .translations {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px; margin-top: 14px;
+  }
+  .trans-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 3px;
+  }
+  .trans-item .tl { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  .trans-item .tv { font-weight: 600; color: var(--text); }
+
+  /* Inputs */
+  input[type="text"], select {
+    width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 0.92rem; outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+  /* Table for Stats */
+  .weak-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+  .weak-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+  }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 0.86rem; }
+  .center { text-align: center; }
+</style>
 </head>
 <body>
 <div class="app">
+  <!-- HEADER -->
   <header>
-    <div>
-      <h1>Políglota App</h1>
-      <div class="status" id="syncStatus">Sin conectar a Google Sheets</div>
+    <div class="brand" onclick="goView('home')">
+      <div class="logo">🌍</div>
+      <div>
+        <h1>Políglota App</h1>
+        <div class="status"><span id="syncDot" class="dot"></span><span id="syncStatus">Cargando...</span></div>
+      </div>
     </div>
-    <div style="display:flex; gap:8px;">
-      <button onclick="cargarDesdeSheet()">🔄 Sincronizar</button>
-      <button onclick="toggleConfig()">⚙️ Configurar Sheet</button>
+    <div class="hdr-actions">
+      <button class="btn btn-purple btn-sm" onclick="jugarAzar()" title="Palabra y modo al azar">🎲 Azar</button>
+      <button class="btn btn-sm" onclick="cargarDesdeSheet()">🔄 Sincronizar</button>
+      <button class="btn btn-sm" onclick="toggleConfig()">⚙️ Sheet</button>
     </div>
   </header>
 
+  <!-- CONFIG PANEL -->
   <div id="configPanel" class="card hidden">
-    <strong>URL de tu Google Apps Script (/exec)</strong>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong>⚙️ Conexión con Google Sheets (Apps Script)</strong>
+      <button class="btn btn-sm btn-ghost" onclick="toggleConfig()">✕</button>
+    </div>
     <input type="text" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-    <div style="display:flex; gap:8px;">
-      <button class="primary" onclick="guardarConfig()">Guardar y conectar</button>
-      <button onclick="toggleConfig()">Cerrar</button>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
+      <button class="btn btn-primary" onclick="guardarConfig()">Guardar y conectar</button>
+      <button class="btn btn-sm" onclick="exportBackup()">💾 Exportar backup JSON</button>
+      <label class="muted" style="display:flex; align-items:center; gap:6px; margin-left:auto;">
+        Velocidad audio:
+        <select id="ttsRate" style="width:auto; padding:5px 8px;" onchange="savePrefs()">
+          <option value="0.75">0.75x</option>
+          <option value="0.9" selected>0.9x</option>
+          <option value="1">1.0x</option>
+        </select>
+      </label>
     </div>
   </div>
 
-  <div class="filters">
-    <span class="muted" style="align-self:center;">Idioma objetivo:</span>
-    <button id="lang-de" class="active" onclick="setLang('de')">Alemán</button>
-    <button id="lang-it" onclick="setLang('it')">Italiano</button>
-    <button id="lang-fr" onclick="setLang('fr')">Francés</button>
-    <span style="flex:1;"></span>
-    <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem;">
-      <input type="checkbox" id="soloRepaso" onchange="nuevoJuego()" /> Solo repaso
-    </label>
+  <!-- NAVIGATION -->
+  <nav class="nav-pills">
+    <button id="nav-home" class="nav-pill active" onclick="goView('home')">🏠 Inicio & Temas</button>
+    <button id="nav-ahorcado" class="nav-pill" onclick="startMode('ahorcado')">🎯 Ahorcado</button>
+    <button id="nav-articulos" class="nav-pill" onclick="startMode('articulos')">🏷️ Artículos</button>
+    <button id="nav-pares" class="nav-pill" onclick="startMode('pares')">🃏 Pares</button>
+    <button id="nav-historia" class="nav-pill" onclick="startMode('historia')">📖 Historia</button>
+    <button id="nav-stats" class="nav-pill" onclick="goView('stats')">📊 Stats</button>
+  </nav>
+
+  <!-- LANGUAGE & FILTER STRIP -->
+  <div class="controls">
+    <div class="lang-group">
+      <button id="lang-de" class="lang-btn active" onclick="setLang('de')">🇩🇪 Alemán</button>
+      <button id="lang-it" class="lang-btn" onclick="setLang('it')">🇮🇹 Italiano</button>
+      <button id="lang-fr" class="lang-btn" onclick="setLang('fr')">🇫🇷 Francés</button>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <select id="temaSelect" style="width:auto; min-width:165px; padding:7px 11px; font-size:0.84rem;" onchange="setTema(this.value)">
+        <option value="ALL">📚 Todos los temas</option>
+      </select>
+      <button id="btnSoloRepaso" class="btn btn-sm" onclick="toggleSoloRepaso()">⚠️ Solo repaso</button>
+    </div>
   </div>
 
-  <div class="tabs">
-    <button id="tab-ahorcado" class="active" onclick="setMode('ahorcado')">Ahorcado (+ teclado y género)</button>
-    <button id="tab-articulos" onclick="setMode('articulos')">Minijuego Artículos</button>
-    <button id="tab-pares" onclick="setMode('pares')">Pares</button>
-  </div>
-
-  <div id="gameArea" class="card"></div>
+  <!-- MAIN VIEW -->
+  <main id="mainArea"></main>
 </div>
 
 <script>
+// ===== CONSTANTES & ESTADO =====
+const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbynitlNN5A_f2F7JKcet7OM1JKRYlFrqJGSgeVTfaRsIj5U4YMtq0zZBKqVy25OOD1p/exec";
+
 const DEMO_DATA = [
-  { _row: 2, tema: "Comida", es: "manzana", it: "mela", it_art: "la", de: "Apfel", de_art: "der", fr: "pomme", fr_art: "la", en: "apple", aciertos: 0, errores: 0, paraRepaso: "NO" },
-  { _row: 3, tema: "Comida", es: "mesa", it: "tavolo", it_art: "il", de: "Tisch", de_art: "der", fr: "table", fr_art: "la", en: "table", aciertos: 0, errores: 0, paraRepaso: "SI" },
-  { _row: 4, tema: "Casa", es: "ventana", it: "finestra", it_art: "la", de: "Fenster", de_art: "das", fr: "fenêtre", fr_art: "la", en: "window", aciertos: 0, errores: 0, paraRepaso: "NO" }
+  { _row: 2, tema: "Comida y bebida", es: "manzana", it: "mela", it_art: "la", de: "Apfel", de_art: "der", fr: "pomme", fr_art: "la", en: "apple", aciertos: 0, errores: 0, paraRepaso: "NO" },
+  { _row: 3, tema: "Casa y hogar", es: "mesa", it: "tavolo", it_art: "il", de: "Tisch", de_art: "der", fr: "table", fr_art: "la", en: "table", aciertos: 0, errores: 0, paraRepaso: "SI" },
+  { _row: 4, tema: "Casa y hogar", es: "ventana", it: "finestra", it_art: "la", de: "Fenster", de_art: "das", fr: "fenêtre", fr_art: "la", en: "window", aciertos: 0, errores: 0, paraRepaso: "NO" },
+  { _row: 5, tema: "Viajes", es: "aeropuerto", it: "aeroporto", it_art: "l'", de: "Flughafen", de_art: "der", fr: "aéroport", fr_art: "l'", en: "airport", aciertos: 0, errores: 0, paraRepaso: "NO" },
+  { _row: 6, tema: "Trabajo y profesiones", es: "reunión", it: "riunione", it_art: "la", de: "Besprechung", de_art: "die", fr: "réunion", fr_art: "la", en: "meeting", aciertos: 0, errores: 0, paraRepaso: "SI" },
+  { _row: 7, tema: "Naturaleza y clima", es: "montaña", it: "montagna", it_art: "la", de: "Berg", de_art: "der", fr: "montagne", fr_art: "la", en: "mountain", aciertos: 0, errores: 0, paraRepaso: "NO" }
 ];
 
 const ARTICULOS_BY_LANG = {
@@ -113,62 +363,133 @@ const ARTICULOS_BY_LANG = {
   it: ["il", "la", "lo", "l'"],
   fr: ["le", "la", "l'"]
 };
-
+const LANG_CODES = { de: "de-DE", it: "it-IT", fr: "fr-FR", en: "en-US", es: "es-ES" };
 const ALFABETO = "abcdefghijklmnopqrstuvwxyzäöüßàèéìòùçêëîïôû".split("");
 
+const TEMA_ICONS = {
+  "Saludos": "👋", "Familia": "👪", "Casa": "🏠", "Ropa": "👗", "Comida": "🍽️",
+  "Salud": "💊", "Trabajo": "💼", "Ciudad": "🏙️", "Transporte": "🚆", "Viajes": "✈️",
+  "Naturaleza": "🌿", "Animales": "🐾", "Tiempo libre": "🎮", "Números": "🔢",
+  "Verbos": "⚡", "Adjetivos": "✨", "Expresiones": "💬", "Vocabulario": "📚"
+};
+
+function temaIcon(t) {
+  for (const k in TEMA_ICONS) {
+    if (String(t || "").toLowerCase().includes(k.toLowerCase())) return TEMA_ICONS[k];
+  }
+  return "📁";
+}
+
 let items = JSON.parse(localStorage.getItem("poliglota_items") || "null") || DEMO_DATA;
-let sheetUrl = localStorage.getItem("poliglota_sheet_url") || "";
-let targetLang = "de";
-let mode = "ahorcado";
+let sheetUrl = localStorage.getItem("poliglota_sheet_url") || DEFAULT_SHEET_URL;
+let targetLang = localStorage.getItem("poliglota_lang") || "de";
+let selectedTema = "ALL";
+let soloRepaso = false;
+let currentView = "home"; // home, ahorcado, articulos, pares, historia, stats
+let ttsRate = parseFloat(localStorage.getItem("poliglota_tts_rate") || "0.9");
+
+// Estado de juegos
 let current = null;
 let guessed = new Set();
-let errors = 0;
-const maxErrors = 6;
+let hangErrors = 0;
+const maxHangErrors = 6;
+let jokerUsed = false;
 
-// Estado Pares
+let pairSubset = [];
+let pairDer = [];
 let pairSel = null;
 let pairsMatched = new Set();
+let pairMoves = 0;
 
+let storyItems = [];
+let storyPlaced = [];
+let storyChecked = false;
+
+// ===== UTILIDADES =====
+function savePrefs() {
+  ttsRate = parseFloat(document.getElementById("ttsRate")?.value || "0.9");
+  localStorage.setItem("poliglota_tts_rate", String(ttsRate));
+  localStorage.setItem("poliglota_lang", targetLang);
+}
+
+function speak(text, lang) {
+  if (!("speechSynthesis" in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text));
+  u.lang = LANG_CODES[lang] || "en-US";
+  u.rate = ttsRate;
+  window.speechSynthesis.speak(u);
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function setStatus(text, state = "warn") {
+  document.getElementById("syncStatus").textContent = text;
+  const dot = document.getElementById("syncDot");
+  dot.className = "dot " + (state === "ok" ? "ok" : state === "err" ? "err" : "");
+}
+
+// ===== GOOGLE SHEETS SYNC =====
 function toggleConfig() {
-  document.getElementById("configPanel").classList.toggle("hidden");
+  const p = document.getElementById("configPanel");
+  p.classList.toggle("hidden");
   document.getElementById("sheetUrlInput").value = sheetUrl;
+  document.getElementById("ttsRate").value = String(ttsRate);
 }
 
 function guardarConfig() {
-  sheetUrl = document.getElementById("sheetUrlInput").value.trim();
+  const val = document.getElementById("sheetUrlInput").value.trim();
+  if (!val) return;
+  sheetUrl = val;
   localStorage.setItem("poliglota_sheet_url", sheetUrl);
   document.getElementById("configPanel").classList.add("hidden");
   cargarDesdeSheet();
 }
 
 async function cargarDesdeSheet() {
-  const status = document.getElementById("syncStatus");
   if (!sheetUrl) {
-    status.textContent = "Modo local (configurá la URL de Google Sheets)";
-    nuevoJuego();
+    setStatus("Modo local (sin URL de Sheet)", "warn");
+    populateTemaSelect();
+    renderCurrentView();
     return;
   }
-  status.textContent = "Sincronizando con Google Sheets...";
+  setStatus("Sincronizando con Google Sheets...", "warn");
   try {
     const res = await fetch(sheetUrl);
-    const data = await res.json();
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch {
+      setStatus("Error: la URL devolvió HTML (revisá permisos 'Cualquier persona')", "err");
+      populateTemaSelect();
+      renderCurrentView();
+      return;
+    }
     if (Array.isArray(data.items) && data.items.length) {
       items = data.items;
       localStorage.setItem("poliglota_items", JSON.stringify(items));
-      const dupMsg = data.duplicadas?.length ? ` · ${data.duplicadas.length} dup. → repaso` : "";
-      status.textContent = `Conectado · ${items.length} palabras${dupMsg}`;
+      const repCount = items.filter(x => String(x.paraRepaso).toUpperCase() === "SI").length;
+      const dupMsg = data.duplicadas?.length ? ` · ${data.duplicadas.length} dup→repaso` : "";
+      setStatus(`Conectado · ${items.length} palabras · ${repCount} repaso${dupMsg}`, "ok");
     } else {
-      status.textContent = "Planilla vacía o sin formato esperado";
+      setStatus("Planilla vacía o sin columnas válidas", "err");
     }
   } catch (err) {
-    status.textContent = "Sin conexión (usando copia local)";
+    setStatus("Sin conexión (usando copia local)", "warn");
   }
-  nuevoJuego();
+  populateTemaSelect();
+  renderCurrentView();
 }
 
 async function guardarProgreso(item, acerto) {
-  item.aciertos = (item.aciertos || 0) + (acerto ? 1 : 0);
-  item.errores = (item.errores || 0) + (acerto ? 0 : 1);
+  item.aciertos = (Number(item.aciertos) || 0) + (acerto ? 1 : 0);
+  item.errores = (Number(item.errores) || 0) + (acerto ? 0 : 1);
   if (!acerto) item.paraRepaso = "SI";
   item.ultimaPractica = new Date().toISOString().slice(0, 10);
   localStorage.setItem("poliglota_items", JSON.stringify(items));
@@ -187,14 +508,45 @@ async function guardarProgreso(item, acerto) {
         ultimaPractica: item.ultimaPractica
       })
     });
-  } catch (e) { /* queda guardado local */ }
+  } catch (e) {}
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "vocabulario_backup.json";
+  a.click();
+}
+
+// ===== FILTROS =====
+function getTemasStats() {
+  const map = new Map();
+  items.forEach(it => {
+    const t = String(it.tema || "General").trim();
+    if (!map.has(t)) map.set(t, { tema: t, total: 0, repaso: 0 });
+    const s = map.get(t);
+    s.total++;
+    if (String(it.paraRepaso).toUpperCase() === "SI") s.repaso++;
+  });
+  return Array.from(map.values()).sort((a, b) => b.total - a.total);
+}
+
+function populateTemaSelect() {
+  const sel = document.getElementById("temaSelect");
+  const stats = getTemasStats();
+  sel.innerHTML = `<option value="ALL">📚 Todos los temas (${items.length})</option>` +
+    stats.map(s => `<option value="${s.tema.replace(/"/g, '&quot;')}">${temaIcon(s.tema)} ${s.tema} (${s.total})</option>`).join("");
+  sel.value = selectedTema;
 }
 
 function getPool() {
-  const solo = document.getElementById("soloRepaso").checked;
   let pool = items.filter(x => x[targetLang] && String(x[targetLang]).trim() !== "");
-  if (solo) {
-    const rep = pool.filter(x => x.paraRepaso === "SI");
+  if (selectedTema !== "ALL") {
+    pool = pool.filter(x => String(x.tema || "General").trim() === selectedTema);
+  }
+  if (soloRepaso) {
+    const rep = pool.filter(x => String(x.paraRepaso).toUpperCase() === "SI");
     if (rep.length) pool = rep;
   }
   return pool;
@@ -202,121 +554,294 @@ function getPool() {
 
 function setLang(l) {
   targetLang = l;
+  savePrefs();
   ["de", "it", "fr"].forEach(id => document.getElementById("lang-" + id).classList.toggle("active", id === l));
-  nuevoJuego();
+  if (["ahorcado", "articulos", "pares", "historia"].includes(currentView)) startMode(currentView);
+  else renderCurrentView();
 }
 
-function setMode(m) {
-  mode = m;
-  ["ahorcado", "articulos", "pares"].forEach(id => document.getElementById("tab-" + id).classList.toggle("active", id === m));
-  nuevoJuego();
+function setTema(t) {
+  selectedTema = t;
+  document.getElementById("temaSelect").value = t;
+  if (["ahorcado", "articulos", "pares", "historia"].includes(currentView)) startMode(currentView);
+  else renderCurrentView();
 }
 
-function nuevoJuego() {
+function toggleSoloRepaso() {
+  soloRepaso = !soloRepaso;
+  const b = document.getElementById("btnSoloRepaso");
+  b.classList.toggle("btn-warn", soloRepaso);
+  b.textContent = soloRepaso ? "⚠️ Repaso: ON" : "⚠️ Solo repaso";
+  if (["ahorcado", "articulos", "pares", "historia"].includes(currentView)) startMode(currentView);
+  else renderCurrentView();
+}
+
+function goView(v) {
+  currentView = v;
+  document.querySelectorAll(".nav-pill").forEach(el => el.classList.remove("active"));
+  document.getElementById("nav-" + v)?.classList.add("active");
+  renderCurrentView();
+}
+
+function startMode(m) {
+  currentView = m;
+  document.querySelectorAll(".nav-pill").forEach(el => el.classList.remove("active"));
+  document.getElementById("nav-" + m)?.classList.add("active");
   const pool = getPool();
-  const area = document.getElementById("gameArea");
   if (!pool.length) {
-    area.innerHTML = "<p>No hay palabras cargadas para este idioma.</p>";
+    document.getElementById("mainArea").innerHTML = `<div class="card center"><p>No hay palabras para este filtro.</p><button class="btn btn-primary" onclick="setTema('ALL')">Ver todos los temas</button></div>`;
     return;
   }
-  if (mode === "ahorcado") {
+  if (m === "ahorcado") {
     current = pool[Math.floor(Math.random() * pool.length)];
-    guessed = new Set();
-    errors = 0;
+    guessed = new Set(); hangErrors = 0; jokerUsed = false;
     renderAhorcado();
-  } else if (mode === "articulos") {
-    const conArt = pool.filter(x => x[targetLang + "_art"]);
-    current = (conArt.length ? conArt : pool)[Math.floor(Math.random() * (conArt.length || pool.length))];
+  } else if (m === "articulos") {
+    const conArt = pool.filter(x => x[targetLang + "_art"] && String(x[targetLang + "_art"]).trim() !== "");
+    const p = conArt.length ? conArt : pool;
+    current = p[Math.floor(Math.random() * p.length)];
     renderArticulos();
-  } else {
-    pairSel = null;
-    pairsMatched = new Set();
-    renderPares(pool.slice(0, 5));
+  } else if (m === "pares") {
+    pairSubset = shuffle(pool).slice(0, Math.min(6, pool.length));
+    pairDer = shuffle(pairSubset.map((it, i) => ({ id: i, text: (it[targetLang + "_art"] ? it[targetLang + "_art"] + " " : "") + it[targetLang] })));
+    pairSel = null; pairsMatched = new Set(); pairMoves = 0;
+    renderPares();
+  } else if (m === "historia") {
+    storyItems = shuffle(pool).slice(0, Math.min(4, pool.length));
+    storyPlaced = new Array(storyItems.length).fill(null);
+    storyChecked = false;
+    renderHistoria();
   }
 }
 
-function renderTraducciones(item) {
-  return `
-    <div class="translations">
-      <div><strong>ES:</strong> ${item.es}</div>
-      <div><strong>EN:</strong> ${item.en || "-"}</div>
-      <div><strong>FR:</strong> ${item.fr_art ? item.fr_art + " " : ""}${item.fr || "-"}</div>
-      <div><strong>IT:</strong> ${item.it_art ? item.it_art + " " : ""}${item.it || "-"}</div>
-      <div><strong>DE:</strong> ${item.de_art ? item.de_art + " " : ""}${item.de || "-"}</div>
-    </div>`;
+function jugarAzar() {
+  const modos = ["ahorcado", "articulos", "pares", "historia"];
+  const m = modos[Math.floor(Math.random() * modos.length)];
+  selectedTema = "ALL";
+  document.getElementById("temaSelect").value = "ALL";
+  startMode(m);
 }
 
-function renderAhorcado(finMsg = "") {
+function renderCurrentView() {
+  if (currentView === "home") renderHome();
+  else if (currentView === "stats") renderStats();
+  else if (currentView === "ahorcado") renderAhorcado();
+  else if (currentView === "articulos") renderArticulos();
+  else if (currentView === "pares") renderPares();
+  else if (currentView === "historia") renderHistoria();
+}
+
+// ===== COMPONENTE TRADUCCIONES =====
+function renderTraducciones(item) {
+  const langs = [
+    { k: "es", label: "🇪🇸 Español", art: "" },
+    { k: "en", label: "🇬🇧 Inglés", art: "" },
+    { k: "de", label: "🇩🇪 Alemán", art: item.de_art },
+    { k: "it", label: "🇮🇹 Italiano", art: item.it_art },
+    { k: "fr", label: "🇫🇷 Francés", art: item.fr_art }
+  ];
+  return `<div class="translations">` + langs.map(l => {
+    const val = item[l.k] || "-";
+    const full = (l.art ? l.art + " " : "") + val;
+    const esc = String(full).replace(/'/g, "\\'");
+    return `<div class="trans-item">
+      <div class="tl"><span>${l.label}</span>${val !== "-" ? `<button class="btn btn-sm btn-ghost" style="padding:2px 6px;" onclick="speak('${esc}','${l.k}')">🔊</button>` : ""}</div>
+      <div class="tv">${full}</div>
+    </div>`;
+  }).join("") + `</div>`;
+}
+
+// ===== HOME & TEMAS =====
+function renderHome() {
+  const total = items.length;
+  const repaso = items.filter(x => String(x.paraRepaso).toUpperCase() === "SI").length;
+  const practicadas = items.filter(x => (Number(x.aciertos) || 0) + (Number(x.errores) || 0) > 0).length;
+  const temas = getTemasStats();
+
+  document.getElementById("mainArea").innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi"><div class="val">${total}</div><div class="lbl">Palabras totales</div></div>
+      <div class="kpi"><div class="val">${repaso}</div><div class="lbl">Marcadas repaso</div></div>
+      <div class="kpi"><div class="val">${practicadas}</div><div class="lbl">Practicadas</div></div>
+      <div class="kpi"><div class="val">${temas.length}</div><div class="lbl">Temas</div></div>
+    </div>
+
+    <div class="modes-grid">
+      <button class="mode-card m-hang" onclick="startMode('ahorcado')">
+        <span class="icon">🎯</span>
+        <span class="title">Ahorcado (+ género y teclado)</span>
+        <span class="desc">Adiviná la palabra con teclado físico o pantalla, pista de artículo y comodín.</span>
+      </button>
+      <button class="mode-card m-art" onclick="startMode('articulos')">
+        <span class="icon">🏷️</span>
+        <span class="title">Minijuego Artículos</span>
+        <span class="desc">Ronda rápida de der/die/das, il/la/lo/l' y le/la/l' para fijar el género.</span>
+      </button>
+      <button class="mode-card m-pairs" onclick="startMode('pares')">
+        <span class="icon">🃏</span>
+        <span class="title">Pares</span>
+        <span class="desc">Emparejá 6 palabras al azar del tema elegido con audio y contador de movimientos.</span>
+      </button>
+      <button class="mode-card m-story" onclick="startMode('historia')">
+        <span class="icon">📖</span>
+        <span class="title">Historia</span>
+        <span class="desc">Completá un mini-relato ubicando las palabras correctas en su contexto.</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="themes-header">
+        <div>
+          <strong style="font-size:1.05rem;">📚 Elegí un tema</strong>
+          <div class="muted">Tocá un tema para filtrarlo y lanzarte directo a jugar</div>
+        </div>
+        <button class="btn btn-sm ${selectedTema === 'ALL' ? 'btn-primary' : ''}" onclick="setTema('ALL')">Todos (${total})</button>
+      </div>
+      <div class="themes-grid">
+        ${temas.map(t => `
+          <button class="theme-btn ${selectedTema === t.tema ? 'active' : ''}" onclick="setTema('${t.tema.replace(/'/g, "\\'")}')">
+            <div class="theme-top">
+              <span class="theme-name">${temaIcon(t.tema)} ${t.tema}</span>
+            </div>
+            <div class="theme-meta">
+              <span>${t.total} palabras</span>
+              ${t.repaso ? `<span style="color:#fcd34d;">⚠️ ${t.repaso}</span>` : ""}
+            </div>
+          </button>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// ===== AHORCADO =====
+function renderAhorcado() {
+  if (!current) return startMode("ahorcado");
   const word = String(current[targetLang]).trim();
   const art = current[targetLang + "_art"] || "";
-  const masked = word.split("").map(ch => {
-    if (ch === " " || ch === "-") return ch;
-    return guessed.has(ch.toLowerCase()) ? ch : "_";
-  }).join(" ");
+  const chars = word.split("");
+  const gano = chars.every(ch => !ALFABETO.includes(ch.toLowerCase()) || guessed.has(ch.toLowerCase()));
+  const perdio = hangErrors >= maxHangErrors;
+  const fullEsc = ((art ? art + " " : "") + word).replace(/'/g, "\\'");
 
-  const gano = !masked.includes("_");
-  const perdio = errors >= maxErrors;
+  document.getElementById("mainArea").innerHTML = `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="badge">${temaIcon(current.tema)} ${current.tema || "General"}</span>
+          ${art ? `<span class="badge art">Género/Art: ${art}</span>` : ""}
+          ${String(current.paraRepaso).toUpperCase() === "SI" ? `<span class="badge repaso">⚠️ REPASO</span>` : ""}
+          <span class="badge ${hangErrors >= 4 ? 'bad' : ''}">Errores: ${hangErrors}/${maxHangErrors}</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="speak('${fullEsc}','${targetLang}')">🔊 Escuchar</button>
+          <button class="btn btn-sm btn-warn" ${jokerUsed || gano || perdio ? 'disabled' : ''} onclick="usarComodin()">💡 Comodín</button>
+        </div>
+      </div>
 
-  document.getElementById("gameArea").innerHTML = `
-    <div>
-      <span class="badge">${current.tema || "General"}</span>
-      ${art ? `<span class="badge art">Género/Art: ${art}</span>` : ""}
-      ${current.paraRepaso === "SI" ? `<span class="badge repaso">REPASO</span>` : ""}
-      <span class="badge">Errores: ${errors}/${maxErrors}</span>
+      <div class="hang-prompt">
+        <div class="hang-es">${current.es}</div>
+        <div class="muted">Inglés: <strong>${current.en || "-"}</strong> · También podés usar el teclado físico</div>
+      </div>
+
+      <div class="word-display">
+        ${chars.map(ch => {
+          const low = ch.toLowerCase();
+          if (ch === " ") return `<span class="letter-slot space"></span>`;
+          if (!ALFABETO.includes(low)) return `<span class="letter-slot revealed">${ch}</span>`;
+          const show = guessed.has(low) || perdio;
+          return `<span class="letter-slot ${show ? 'revealed' : ''}">${show ? ch : ""}</span>`;
+        }).join("")}
+      </div>
+
+      ${gano || perdio ? `
+        <div class="center" style="margin:14px 0;">
+          <div style="font-size:1.25rem; font-weight:800; color:${gano ? 'var(--ok)' : 'var(--bad)'}; margin-bottom:10px;">
+            ${gano ? "🎉 ¡Excelente!" : `Era: ${art ? art + " " : ""}${word}`}
+          </div>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-lg" onclick="startMode('ahorcado')">Siguiente palabra →</button>
+            <button class="btn" onclick="speak('${fullEsc}','${targetLang}')">🔊 Repetir</button>
+          </div>
+        </div>
+        ${renderTraducciones(current)}
+      ` : `
+        <div class="kb">
+          ${ALFABETO.map(l => {
+            const used = guessed.has(l);
+            const cls = used ? (word.toLowerCase().includes(l) ? "hit" : "miss") : "";
+            return `<button class="kb-key ${cls}" ${used ? "disabled" : ""} onclick="probarLetra('${l}')">${l}</button>`;
+          }).join("")}
+        </div>
+      `}
     </div>
-    <h2 style="margin:12px 0 4px;">${current.es}</h2>
-    <div class="muted">Inglés: <strong>${current.en || "-"}</strong> · También podés escribir con el teclado físico</div>
-    <div class="word-display">${masked}</div>
-    ${gano || perdio ? `
-      <div style="text-align:center; margin-bottom:12px;">
-        <p style="font-size:1.1rem; color:${gano ? 'var(--ok)' : 'var(--bad)'}; font-weight:700;">
-          ${gano ? "¡Correcto!" : `Era: ${art ? art + " " : ""}${word}`}
-        </p>
-        <button class="primary" onclick="nuevoJuego()">Siguiente palabra</button>
-      </div>
-      ${renderTraducciones(current)}
-    ` : `
-      <div class="kb">
-        ${ALFABETO.map(l => `<button ${guessed.has(l) ? "disabled" : ""} onclick="probarLetra('${l}')">${l}</button>`).join("")}
-      </div>
-    `}
   `;
 }
 
 function probarLetra(letra) {
-  if (mode !== "ahorcado" || !current || guessed.has(letra)) return;
+  if (currentView !== "ahorcado" || !current || guessed.has(letra)) return;
   const word = String(current[targetLang]).trim().toLowerCase();
   guessed.add(letra);
-  if (!word.includes(letra)) errors++;
-
-  const gano = word.split("").every(ch => ch === " " || ch === "-" || guessed.has(ch));
-  const perdio = errors >= maxErrors;
-  if (gano) guardarProgreso(current, true);
-  if (perdio) guardarProgreso(current, false);
+  if (!word.includes(letra)) hangErrors++;
+  const gano = word.split("").every(ch => !ALFABETO.includes(ch) || guessed.has(ch));
+  const perdio = hangErrors >= maxHangErrors;
+  if (gano) { guardarProgreso(current, true); speak(current[targetLang], targetLang); }
+  if (perdio) { guardarProgreso(current, false); speak(current[targetLang], targetLang); }
   renderAhorcado();
 }
 
-// Soporte de teclado físico para el Ahorcado
+function usarComodin() {
+  if (jokerUsed || !current) return;
+  const word = String(current[targetLang]).trim().toLowerCase();
+  const pendientes = word.split("").filter(ch => ALFABETO.includes(ch) && !guessed.has(ch));
+  if (!pendientes.length) return;
+  jokerUsed = true;
+  probarLetra(pendientes[0]);
+}
+
 window.addEventListener("keydown", (e) => {
-  if (mode !== "ahorcado" || e.target.tagName === "INPUT") return;
-  if (e.key === "Enter") { nuevoJuego(); return; }
+  if (currentView !== "ahorcado" || ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.key === "Enter") { startMode("ahorcado"); return; }
   const k = e.key.toLowerCase();
   if (ALFABETO.includes(k)) probarLetra(k);
 });
 
+// ===== MINIJUEGO ARTÍCULOS =====
 function renderArticulos(feedback = "") {
+  if (!current) return startMode("articulos");
   const opciones = ARTICULOS_BY_LANG[targetLang] || [];
-  document.getElementById("gameArea").innerHTML = `
-    <div>
-      <span class="badge">${current.tema || "General"}</span>
-      ${current.paraRepaso === "SI" ? `<span class="badge repaso">REPASO</span>` : ""}
+  const word = current[targetLang];
+  const art = current[targetLang + "_art"] || "";
+  const fullEsc = ((art ? art + " " : "") + word).replace(/'/g, "\\'");
+
+  document.getElementById("mainArea").innerHTML = `
+    <div class="card center">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:6px;">
+          <span class="badge">${temaIcon(current.tema)} ${current.tema || "General"}</span>
+          ${String(current.paraRepaso).toUpperCase() === "SI" ? `<span class="badge repaso">⚠️ REPASO</span>` : ""}
+        </div>
+        <button class="btn btn-sm" onclick="speak('${String(word).replace(/'/g,"\\'")}','${targetLang}')">🔊 Escuchar</button>
+      </div>
+
+      <div class="art-word">___ ${word}</div>
+      <div class="muted">${current.es} · Inglés: <strong>${current.en || "-"}</strong></div>
+
+      <div class="art-btns">
+        ${opciones.map(o => `<button class="art-choice" ${feedback ? "disabled" : ""} onclick="elegirArticulo('${o}')">${o}</button>`).join("")}
+      </div>
+
+      ${feedback ? `
+        <div style="margin-top:16px;">
+          <div style="font-size:1.15rem; font-weight:800; margin-bottom:12px;">${feedback}</div>
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <button class="btn btn-primary btn-lg" onclick="startMode('articulos')">Siguiente →</button>
+            <button class="btn" onclick="speak('${fullEsc}','${targetLang}')">🔊 Escuchar</button>
+          </div>
+        </div>
+        ${renderTraducciones(current)}
+      ` : ""}
     </div>
-    <h2 style="text-align:center; font-size:2rem; margin:18px 0 6px;">___ ${current[targetLang]}</h2>
-    <p style="text-align:center;" class="muted">${current.es} · EN: ${current.en || "-"}</p>
-    <div class="art-btns">
-      ${opciones.map(o => `<button onclick="elegirArticulo('${o}')">${o}</button>`).join("")}
-    </div>
-    ${feedback ? `<div style="text-align:center; margin-top:16px;">${feedback}<br><br><button class="primary" onclick="nuevoJuego()">Siguiente</button></div>${renderTraducciones(current)}` : ""}
   `;
 }
 
@@ -324,49 +849,222 @@ function elegirArticulo(elegido) {
   const correcto = String(current[targetLang + "_art"] || "").trim().toLowerCase();
   const ok = elegido.toLowerCase() === correcto;
   guardarProgreso(current, ok);
+  speak((correcto ? correcto + " " : "") + current[targetLang], targetLang);
   renderArticulos(ok
-    ? `<span style="color:var(--ok); font-weight:700;">¡Bien! Es "${correcto} ${current[targetLang]}"</span>`
-    : `<span style="color:var(--bad); font-weight:700;">No, es "${correcto} ${current[targetLang]}"</span>`
+    ? `<span style="color:var(--ok);">✅ ¡Correcto! Es "${correcto} ${current[targetLang]}"</span>`
+    : `<span style="color:var(--bad);">❌ No, es "${correcto} ${current[targetLang]}"</span>`
   );
 }
 
-function renderPares(subset) {
-  const izq = subset.map((it, i) => ({ id: i, text: it.es, side: "L", item: it }));
-  const der = subset.map((it, i) => ({ id: i, text: (it[targetLang + "_art"] ? it[targetLang + "_art"] + " " : "") + it[targetLang], side: "R", item: it }))
-    .sort(() => Math.random() - 0.5);
+// ===== PARES =====
+function renderPares(wrongId = null) {
+  if (!pairSubset.length) return startMode("pares");
+  const done = pairsMatched.size === pairSubset.length;
 
-  window._pairSubset = subset;
-  window._pairDer = der;
-  drawPares(izq, der);
-}
+  document.getElementById("mainArea").innerHTML = `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <div>
+          <strong style="font-size:1.05rem;">🃏 Emparejá las palabras</strong>
+          <span class="badge" style="margin-left:6px;">${pairsMatched.size}/${pairSubset.length} pares · ${pairMoves} intentos</span>
+        </div>
+        <button class="btn btn-sm" onclick="startMode('pares')">🔀 Mezclar nuevas</button>
+      </div>
 
-function drawPares(izq, der) {
-  const done = pairsMatched.size === izq.length;
-  document.getElementById("gameArea").innerHTML = done
-    ? `<div style="text-align:center;"><h2 style="color:var(--ok);">¡Completaste los pares!</h2><button class="primary" onclick="nuevoJuego()">Otra ronda</button></div>`
-    : `<div class="pairs-grid">
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          ${izq.map(x => `<button ${pairsMatched.has(x.id) ? "disabled class='ok'" : ""} onclick="selPar('L', ${x.id})">${x.text}</button>`).join("")}
+      ${done ? `
+        <div class="center" style="padding:26px 10px;">
+          <div style="font-size:2rem; margin-bottom:8px;">🎉</div>
+          <h2 style="margin:0 0 8px; color:var(--ok);">¡Ronda completada en ${pairMoves} intentos!</h2>
+          <button class="btn btn-primary btn-lg" onclick="startMode('pares')">Jugar otra ronda</button>
         </div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          ${der.map(x => `<button ${pairsMatched.has(x.id) ? "disabled class='ok'" : ""} onclick="selPar('R', ${x.id})">${x.text}</button>`).join("")}
+      ` : `
+        <div class="pairs-grid">
+          <div class="pair-col">
+            ${pairSubset.map((it, i) => {
+              const matched = pairsMatched.has(i);
+              const sel = pairSel && pairSel.side === "L" && pairSel.id === i;
+              const wr = wrongId && wrongId.L === i;
+              return `<button class="pair-card ${matched ? 'matched' : ''} ${sel ? 'selected' : ''} ${wr ? 'wrong' : ''}" ${matched ? 'disabled' : ''} onclick="selPar('L', ${i})">${it.es}</button>`;
+            }).join("")}
+          </div>
+          <div class="pair-col">
+            ${pairDer.map(x => {
+              const matched = pairsMatched.has(x.id);
+              const sel = pairSel && pairSel.side === "R" && pairSel.id === x.id;
+              const wr = wrongId && wrongId.R === x.id;
+              return `<button class="pair-card ${matched ? 'matched' : ''} ${sel ? 'selected' : ''} ${wr ? 'wrong' : ''}" ${matched ? 'disabled' : ''} onclick="selPar('R', ${x.id})">${x.text}</button>`;
+            }).join("")}
+          </div>
         </div>
-      </div>`;
+      `}
+    </div>
+  `;
 }
 
 function selPar(side, id) {
-  if (!pairSel) { pairSel = { side, id }; return; }
-  if (pairSel.side !== side && pairSel.id === id) {
-    pairsMatched.add(id);
-    guardarProgreso(window._pairSubset[id], true);
-  } else {
-    guardarProgreso(window._pairSubset[id], false);
+  if (pairsMatched.has(id)) return;
+  if (!pairSel) {
+    pairSel = { side, id };
+    if (side === "R") speak(pairSubset[id][targetLang], targetLang);
+    renderPares();
+    return;
   }
-  pairSel = null;
-  const izq = window._pairSubset.map((it, i) => ({ id: i, text: it.es, side: "L", item: it }));
-  drawPares(izq, window._pairDer);
+  if (pairSel.side === side && pairSel.id === id) { pairSel = null; renderPares(); return; }
+  if (pairSel.side === side) {
+    pairSel = { side, id };
+    if (side === "R") speak(pairSubset[id][targetLang], targetLang);
+    renderPares();
+    return;
+  }
+  pairMoves++;
+  if (pairSel.id === id) {
+    pairsMatched.add(id);
+    guardarProgreso(pairSubset[id], true);
+    speak(pairSubset[id][targetLang], targetLang);
+    pairSel = null;
+    renderPares();
+  } else {
+    const wrongId = pairSel.side === "L" ? { L: pairSel.id, R: id } : { L: id, R: pairSel.id };
+    guardarProgreso(pairSubset[wrongId.L], false);
+    pairSel = null;
+    renderPares(wrongId);
+    setTimeout(() => renderPares(), 420);
+  }
 }
 
+// ===== HISTORIA (CONTEXTO) =====
+function renderHistoria() {
+  if (!storyItems.length) return startMode("historia");
+  const templates = {
+    de: [
+      { pre: "Heute habe ich an", post: "gedacht." },
+      { pre: "Im Alltag ist", post: "sehr wichtig für mich." },
+      { pre: "Mein Freund spricht oft über", post: "." },
+      { pre: "Ich möchte mir", post: "gut merken." }
+    ],
+    it: [
+      { pre: "Oggi ho pensato a", post: "." },
+      { pre: "Ogni giorno", post: "è molto importante." },
+      { pre: "Il mio amico parla spesso di", post: "." },
+      { pre: "Voglio ricordare bene", post: "." }
+    ],
+    fr: [
+      { pre: "Aujourd'hui j'ai pensé à", post: "." },
+      { pre: "Au quotidien,", post: "est très important." },
+      { pre: "Mon ami parle souvent de", post: "." },
+      { pre: "Je veux bien retenir", post: "." }
+    ]
+  };
+  const tpls = templates[targetLang] || templates.de;
+  const bank = shuffle(storyItems.map((it, idx) => ({ idx, label: (it[targetLang + "_art"] ? it[targetLang + "_art"] + " " : "") + it[targetLang] })));
+  const used = new Set(storyPlaced.filter(x => x !== null));
+
+  document.getElementById("mainArea").innerHTML = `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong>📖 Historia en contexto</strong>
+        <button class="btn btn-sm" onclick="startMode('historia')">🔄 Nueva historia</button>
+      </div>
+      <div class="muted" style="margin-top:4px;">Tocá una palabra del banco para ubicarla en el espacio que corresponde a la pista en español.</div>
+
+      <div class="story-box">
+        ${storyItems.map((it, i) => {
+          const placedIdx = storyPlaced[i];
+          const placedText = placedIdx !== null
+            ? (storyItems[placedIdx][targetLang + "_art"] ? storyItems[placedIdx][targetLang + "_art"] + " " : "") + storyItems[placedIdx][targetLang]
+            : "________";
+          let badgeColor = "";
+          if (storyChecked) {
+            badgeColor = placedIdx === i ? "style='border-color:var(--ok); color:#86efac; background:var(--ok-bg);'" : "style='border-color:var(--bad); color:#fca5a5; background:var(--bad-bg);'";
+          }
+          return `<div style="margin:8px 0;">
+            ${tpls[i % tpls.length].pre}
+            <span class="story-slot ${placedIdx !== null ? 'filled' : ''}" ${badgeColor} onclick="quitarHistoria(${i})">${placedText}</span>
+            ${tpls[i % tpls.length].post}
+            <div class="muted" style="font-size:0.78rem; margin-top:-4px;">Pista: <strong>${it.es}</strong> (${it.en || "-"})</div>
+          </div>`;
+        }).join("")}
+      </div>
+
+      ${!storyChecked ? `
+        <div class="story-bank">
+          ${bank.map(b => `<button class="chip" ${used.has(b.idx) ? 'disabled' : ''} onclick="ponerHistoria(${b.idx})">${b.label}</button>`).join("")}
+        </div>
+        <div class="center" style="margin-top:14px;">
+          <button class="btn btn-primary btn-lg" ${storyPlaced.includes(null) ? 'disabled' : ''} onclick="verificarHistoria()">✅ Comprobar historia</button>
+        </div>
+      ` : `
+        <div class="center" style="margin-top:14px;">
+          <button class="btn btn-primary btn-lg" onclick="startMode('historia')">Siguiente historia →</button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function ponerHistoria(bankIdx) {
+  const emptySlot = storyPlaced.indexOf(null);
+  if (emptySlot === -1) return;
+  storyPlaced[emptySlot] = bankIdx;
+  speak(storyItems[bankIdx][targetLang], targetLang);
+  renderHistoria();
+}
+
+function quitarHistoria(slotIdx) {
+  if (storyChecked) return;
+  storyPlaced[slotIdx] = null;
+  renderHistoria();
+}
+
+function verificarHistoria() {
+  storyChecked = true;
+  storyItems.forEach((it, i) => guardarProgreso(it, storyPlaced[i] === i));
+  renderHistoria();
+}
+
+// ===== ESTADÍSTICAS =====
+function renderStats() {
+  const total = items.length;
+  const repaso = items.filter(x => String(x.paraRepaso).toUpperCase() === "SI");
+  const totalAciertos = items.reduce((s, x) => s + (Number(x.aciertos) || 0), 0);
+  const totalErrores = items.reduce((s, x) => s + (Number(x.errores) || 0), 0);
+  const acc = totalAciertos + totalErrores ? Math.round((totalAciertos / (totalAciertos + totalErrores)) * 100) : 0;
+
+  document.getElementById("mainArea").innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi"><div class="val">${total}</div><div class="lbl">Total palabras</div></div>
+      <div class="kpi"><div class="val">${totalAciertos}</div><div class="lbl">Aciertos</div></div>
+      <div class="kpi"><div class="val">${totalErrores}</div><div class="lbl">Errores</div></div>
+      <div class="kpi"><div class="val">${acc}%</div><div class="lbl">Precisión</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <strong>⚠️ Palabras para repasar (${repaso.length})</strong>
+        <button class="btn btn-warn btn-sm" onclick="soloRepaso=true; document.getElementById('btnSoloRepaso').classList.add('btn-warn'); document.getElementById('btnSoloRepaso').textContent='⚠️ Repaso: ON'; startMode('ahorcado')">Practicar repaso ahora</button>
+      </div>
+      <div class="weak-list">
+        ${repaso.slice(0, 60).map(it => `
+          <div class="weak-row">
+            <div>
+              <strong>${it.es}</strong> <span class="muted">· ${it.tema || ""}</span>
+              <div class="muted" style="font-size:0.78rem;">DE: ${it.de_art || ""} ${it.de || "-"} · IT: ${it.it_art || ""} ${it.it || "-"} · FR: ${it.fr_art || ""} ${it.fr || "-"}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="badge ok">✓ ${it.aciertos || 0}</span>
+              <span class="badge bad">✗ ${it.errores || 0}</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// ===== ARRANQUE =====
+document.getElementById("lang-de").classList.toggle("active", targetLang === "de");
+document.getElementById("lang-it").classList.toggle("active", targetLang === "it");
+document.getElementById("lang-fr").classList.toggle("active", targetLang === "fr");
 cargarDesdeSheet();
 </script>
 </body>
